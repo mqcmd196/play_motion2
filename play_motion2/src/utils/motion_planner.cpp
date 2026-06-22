@@ -152,8 +152,8 @@ void MotionPlanner::check_parameters()
   if (planning_disabled_) {
     RCLCPP_WARN(
       node_->get_logger(),
-      "Motion planning capability DISABLED. Goals requesting planning (the default) "
-      "will be rejected. To disable planning in goal requests set 'skip_planning: true'");
+      "Motion planning capability DISABLED. All goals are executed without planning the "
+      "approach trajectory, regardless of the 'skip_planning' flag.");
 
     return;  // Skip initialization of planning-related members when all planning is disabled
   }
@@ -229,13 +229,8 @@ bool MotionPlanner::is_executable(const MotionInfo & info, const bool skip_plann
 
 bool MotionPlanner::is_executable(const JointNames & joints, const bool skip_planning)
 {
-  if (planning_disabled_ && !skip_planning) {
-    RCLCPP_ERROR(
-      node_->get_logger(),
-      "Motion planning capability is disabled, goals must not request planning. "
-      "Please, set 'skip_planning: true'");
-    return false;
-  }
+  // When planning is disabled, goals are executed without planning regardless of the
+  // 'skip_planning' flag, so they are not rejected here.
 
   update_controller_states_cache();
 

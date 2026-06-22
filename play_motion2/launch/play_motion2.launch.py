@@ -38,6 +38,13 @@ def generate_launch_description():
             get_package_share_directory('play_motion2'), 'config', 'motion_planner_config.yaml'),
         description='Configuration for the motion planner. ')
 
+    disable_motion_planning_arg = DeclareLaunchArgument(
+        'disable_motion_planning', default_value='False',
+        description='Disable the MoveIt-based motion planning capability. When True, the node '
+                    'does not create MoveGroupInterface objects nor wait for '
+                    'robot_description_semantic (SRDF), so MoveIt (move_group) does not need to '
+                    'be running. Goals are executed without planning the approach trajectory.')
+
     play_motion2 = Node(
         package='play_motion2',
         executable='play_motion2_node',
@@ -46,7 +53,9 @@ def generate_launch_description():
         parameters=[
             LaunchConfiguration('motions_file'),
             LaunchConfiguration('motion_planner_config'),
-            {'use_sim_time': LaunchConfiguration('use_sim_time')}
+            {'use_sim_time': LaunchConfiguration('use_sim_time'),
+             'motion_planner.disable_motion_planning':
+                 LaunchConfiguration('disable_motion_planning')}
         ],
         remappings=[
             ('/play_motion2_executor/robot_description', '/robot_description'),
@@ -59,6 +68,7 @@ def generate_launch_description():
     ld.add_action(sim_time_arg)
     ld.add_action(motions_config)
     ld.add_action(motion_planner_config)
+    ld.add_action(disable_motion_planning_arg)
     ld.add_action(play_motion2)
 
     return ld
